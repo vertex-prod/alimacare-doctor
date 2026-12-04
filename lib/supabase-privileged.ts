@@ -6,12 +6,18 @@ let cached: Db | null = null;
 
 /**
  * The ONLY place the service-role key is read. The service role bypasses Row
- * Level Security, so it is deliberately limited to the AI assessment runner
- * (lib/ai/Assessment.ts), which has no signed-in user. Do not import this from
- * anything else; use the staff session client (lib/api-auth.ts) instead.
+ * Level Security, so it is deliberately limited to callers that have no
+ * signed-in user or that must write tables staff cannot:
+ *   - the AI assessment runner (lib/ai/Assessment.ts),
+ *   - doctor self-registration (app/api/auth/signup), which creates the auth
+ *     user, doctors row and an INACTIVE staff_profiles row,
+ *   - admin approval of those sign-ups (app/api/admin/doctors), which verifies
+ *     the caller is an ADMIN before using this client.
+ * Do not import this from anything else; use the staff session client
+ * (lib/api-auth.ts) instead. Its table grants are in migrations 003 and 006.
  *
- * The client is created lazily so that a missing key degrades only the AI
- * assessment; patient registration does not depend on it.
+ * The client is created lazily so that a missing key degrades only these
+ * features; patient registration does not depend on it.
  */
 export function getPrivilegedClient(): Db {
   if (cached) return cached;
@@ -20,7 +26,7 @@ export function getPrivilegedClient(): Db {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !key) {
-    throw new Error("AI assessment worker credentials are not configured.");
+    throw new Error("Privileged Supabase credentials are not configured.");
   }
 
   cached = createClient(url, key, {
