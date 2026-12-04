@@ -16,7 +16,6 @@ const doctorNavItems: NavItem[] = [
 
 const adminNavItems: NavItem[] = [
   { href: "/admin", label: "Admin Dashboard", match: "/admin" },
-  { href: "/admin/doctors", label: "Doctor Approvals", match: "/admin/doctors" },
 ];
 
 export function getStaffNavItems(pathname: string): NavItem[] {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Stethoscope, UserPlus } from "lucide-react";
+import { ArrowRight, ShieldCheck, Stethoscope } from "lucide-react";
 
 export default function Home() {
   return (
@@ -58,22 +58,6 @@ export default function Home() {
                 <span className="block text-lg font-semibold text-gray-900">Sign in</span>
                 <span className="mt-0.5 block text-sm text-gray-500">
                   Open your dashboard and manage your shift.
-                </span>
-              </span>
-              <ArrowRight className="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-medical-blue-dark" aria-hidden="true" />
-            </Link>
-
-            <Link
-              href="/doctor/signup"
-              className="group flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-xl shadow-slate-900/10 transition hover:-translate-y-0.5 hover:border-medical-blue/30 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-medical-blue focus-visible:ring-offset-2"
-            >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
-                <UserPlus className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-lg font-semibold text-gray-900">Create an account</span>
-                <span className="mt-0.5 block text-sm text-gray-500">
-                  New doctor? Register and wait for approval.
                 </span>
               </span>
               <ArrowRight className="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-medical-blue-dark" aria-hidden="true" />

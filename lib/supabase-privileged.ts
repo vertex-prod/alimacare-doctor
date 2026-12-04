@@ -8,13 +8,12 @@ let cached: Db | null = null;
  * The ONLY place the service-role key is read. The service role bypasses Row
  * Level Security, so it is deliberately limited to callers that have no
  * signed-in user or that must write tables staff cannot:
- *   - the AI assessment runner (lib/ai/Assessment.ts),
- *   - doctor self-registration (app/api/auth/signup), which creates the auth
- *     user, doctors row and an INACTIVE staff_profiles row,
- *   - admin approval of those sign-ups (app/api/admin/doctors), which verifies
- *     the caller is an ADMIN before using this client.
+ *   - the AI assessment runner (lib/ai/Assessment.ts).
  * Do not import this from anything else; use the staff session client
  * (lib/api-auth.ts) instead. Its table grants are in migrations 003 and 006.
+ *
+ * Doctor logins are created by the separate admin panel, which uses its own
+ * service-role client; this app no longer self-registers or approves doctors.
  *
  * The client is created lazily so that a missing key degrades only these
  * features; patient registration does not depend on it.

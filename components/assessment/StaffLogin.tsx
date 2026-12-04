@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -185,15 +184,6 @@ export function StaffLogin({
           )}
         </Button>
       </form>
-
-      {role === "doctor" && (
-        <p className="mt-5 text-center text-sm text-gray-500">
-          New doctor?{" "}
-          <Link href="/doctor/signup" className="font-semibold text-medical-blue-dark hover:underline">
-            Create an account
-          </Link>
-        </p>
-      )}
 
       <div className="mt-5 flex items-start gap-2 rounded-xl bg-gray-50 px-3 py-2.5 text-xs leading-5 text-gray-500">
         <ShieldCheck
