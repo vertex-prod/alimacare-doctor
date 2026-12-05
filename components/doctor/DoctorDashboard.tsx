@@ -269,9 +269,13 @@ export function DoctorDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Doctor dashboard</h1>
+          <h1 className="text-xl font-bold text-gray-900">
+            {me?.fullName ?? "Doctor dashboard"}
+          </h1>
           <p className="text-sm text-gray-500">
-            {me ? `${me.fullName} · ${me.role}` : "Loading…"} · Review patients assigned to you by reception.
+            {me
+              ? `${me.role} · Review patients assigned to you by reception.`
+              : "Loading…"}
           </p>
         </div>
         <Button variant="secondary" size="sm" onClick={signOut}>
