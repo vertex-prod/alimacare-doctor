@@ -2,8 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardCheck, Stethoscope, UserCheck, Users } from "lucide-react";
+import {
+  CalendarDays,
+  ClipboardCheck,
+  Stethoscope,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import type { AssessmentView } from "@/lib/db/AssessmentRepository";
+import type { DoctorAppointment } from "@/lib/db/AppointmentRepository";
 import type { AppointmentStatus } from "@/lib/types";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -66,6 +73,55 @@ function formatElapsed(startedAt: string, now: number): string {
   return `${hours}:${minutes}:${seconds}`;
 }
 
+const APPOINTMENT_STATUS_LABEL: Record<DoctorAppointment["status"], string> = {
+  BOOKED: "Booked",
+  CONFIRMED: "Confirmed",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+  NO_SHOW: "No-show",
+};
+
+const APPOINTMENT_STATUS_TONE: Record<
+  DoctorAppointment["status"],
+  "info" | "success" | "neutral" | "muted" | "danger"
+> = {
+  BOOKED: "info",
+  CONFIRMED: "success",
+  COMPLETED: "success",
+  CANCELLED: "muted",
+  NO_SHOW: "danger",
+};
+
+function appointmentDay(date: string) {
+  const value = new Date(`${date}T00:00:00+08:00`);
+
+  return {
+    weekday: new Intl.DateTimeFormat("en-PH", {
+      timeZone: "Asia/Manila",
+      weekday: "short",
+    }).format(value),
+    day: new Intl.DateTimeFormat("en-PH", {
+      timeZone: "Asia/Manila",
+      day: "numeric",
+    }).format(value),
+    month: new Intl.DateTimeFormat("en-PH", {
+      timeZone: "Asia/Manila",
+      month: "short",
+    }).format(value),
+  };
+}
+
+function appointmentTime(time: string) {
+  const [hour, minute] = time.split(":").map(Number);
+  const value = new Date(Date.UTC(2000, 0, 1, hour, minute));
+
+  return new Intl.DateTimeFormat("en-PH", {
+    timeZone: "UTC",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(value);
+}
+
 export function DoctorDashboard() {
   const router = useRouter();
 
@@ -73,6 +129,8 @@ export function DoctorDashboard() {
   const [queue, setQueue] = useState<AssessmentView[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [doctors, setDoctors] = useState<DoctorOption[]>([]);
+  const [appointments, setAppointments] = useState<DoctorAppointment[]>([]);
+  const [appointmentsError, setAppointmentsError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [tab, setTab] = useState<Tab>("pending");
@@ -87,13 +145,15 @@ export function DoctorDashboard() {
 
   const refresh = useCallback(async () => {
     try {
-      const [meRes, queueRes, alertRes, docRes, shiftRes] = await Promise.all([
-        fetch("/api/auth/me", { cache: "no-store" }),
-        fetch("/api/assessment/queue", { cache: "no-store" }),
-        fetch("/api/assessment/alerts", { cache: "no-store" }),
-        fetch("/api/doctors/availability", { cache: "no-store" }),
-        fetch("/api/doctors/shift", { cache: "no-store" }),
-      ]);
+      const [meRes, queueRes, alertRes, docRes, shiftRes, appointmentRes] =
+        await Promise.all([
+          fetch("/api/auth/me", { cache: "no-store" }),
+          fetch("/api/assessment/queue", { cache: "no-store" }),
+          fetch("/api/assessment/alerts", { cache: "no-store" }),
+          fetch("/api/doctors/availability", { cache: "no-store" }),
+          fetch("/api/doctors/shift", { cache: "no-store" }),
+          fetch("/api/doctors/appointments", { cache: "no-store" }),
+        ]);
 
       if (meRes.status === 401 || meRes.status === 403) {
         router.replace("/doctor/login");
@@ -108,6 +168,16 @@ export function DoctorDashboard() {
         const payload = (await shiftRes.json()) as { shift?: Shift | null };
         setShift(payload.shift ?? null);
         setClock(Date.now());
+      }
+
+      if (appointmentRes.ok) {
+        const payload = (await appointmentRes.json()) as {
+          appointments?: DoctorAppointment[];
+        };
+        setAppointments(payload.appointments ?? []);
+        setAppointmentsError(null);
+      } else {
+        setAppointmentsError("Could not load your scheduled appointments.");
       }
 
       setLoadError(queueRes.ok ? null : "Could not load your assigned patients. Retrying…");
@@ -381,6 +451,77 @@ export function DoctorDashboard() {
           {notice}
         </p>
       )}
+
+      <Card className="p-4">
+        <CardHeader
+          title="Scheduled appointments"
+          description="Patients who booked a slot with you in the next 14 days."
+          action={
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-medical-blue-light px-2.5 py-1 text-xs font-semibold text-medical-blue-dark">
+              <CalendarDays className="h-3.5 w-3.5" />
+              {appointments.length}
+            </span>
+          }
+        />
+
+        {appointmentsError ? (
+          <p className="mt-3 text-sm text-orange-dark">{appointmentsError}</p>
+        ) : appointments.length === 0 ? (
+          <div className="mt-3">
+            <EmptyState
+              title="No scheduled appointments"
+              description="New patient bookings will appear here automatically."
+              icon={<CalendarDays className="h-8 w-8" />}
+            />
+          </div>
+        ) : (
+          <ul className="mt-3 divide-y divide-gray-100">
+            {appointments.map((appointment) => {
+              const day = appointmentDay(appointment.scheduled_date);
+
+              return (
+                <li
+                  key={appointment.id}
+                  className="flex flex-wrap items-start justify-between gap-3 py-3"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-medical-blue-light/60 px-2 py-1.5 text-medical-blue-dark">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide">
+                        {day.weekday}
+                      </span>
+                      <span className="text-lg font-bold leading-6">{day.day}</span>
+                      <span className="text-[10px] font-medium uppercase tracking-wide">
+                        {day.month}
+                      </span>
+                    </span>
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-gray-900">
+                        {appointment.full_name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {appointmentTime(appointment.scheduled_time)} ·{" "}
+                        <span className="font-mono">{appointment.reference}</span>
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-gray-600">
+                        {appointment.reason}
+                      </p>
+                      <p className="mt-0.5 text-xs text-gray-400">
+                        {appointment.age} yrs · {appointment.sex} ·{" "}
+                        {appointment.contact_number}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Badge tone={APPOINTMENT_STATUS_TONE[appointment.status]} dot>
+                    {APPOINTMENT_STATUS_LABEL[appointment.status]}
+                  </Badge>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(320px,420px)_1fr]">
         <Card className="p-4">
