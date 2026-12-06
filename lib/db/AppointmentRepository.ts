@@ -1,3 +1,4 @@
+import type { PaymentType, PriorityLane } from "../types";
 import type { Db } from "./client";
 
 export type AppointmentBookingStatus =
@@ -18,6 +19,9 @@ export interface DoctorAppointment {
   scheduled_date: string;
   scheduled_time: string;
   status: AppointmentBookingStatus;
+  priority_lane: PriorityLane;
+  payment_type: PaymentType;
+  allergies: string | null;
   notes: string | null;
 }
 
@@ -52,7 +56,7 @@ export async function listDoctorAppointments(
   const { data, error } = await db
     .from("appointments")
     .select(
-      "id, reference, full_name, age, sex, contact_number, reason, scheduled_date, scheduled_time, status, notes"
+      "id, reference, full_name, age, sex, contact_number, reason, scheduled_date, scheduled_time, status, priority_lane, payment_type, allergies, notes"
     )
     .eq("doctor_id", doctorId)
     .gte("scheduled_date", today)

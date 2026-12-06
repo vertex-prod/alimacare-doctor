@@ -12,6 +12,10 @@ import {
 import type { AssessmentView } from "@/lib/db/AssessmentRepository";
 import type { DoctorAppointment } from "@/lib/db/AppointmentRepository";
 import type { AppointmentStatus } from "@/lib/types";
+import {
+  PAYMENT_TYPE_LABELS,
+  PRIORITY_LANE_LABELS,
+} from "@/lib/intake-labels";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -510,6 +514,17 @@ export function DoctorDashboard() {
                         {appointment.age} yrs · {appointment.sex} ·{" "}
                         {appointment.contact_number}
                       </p>
+                      <p className="mt-0.5 text-xs text-gray-500">
+                        {appointment.priority_lane !== "regular"
+                          ? `${PRIORITY_LANE_LABELS[appointment.priority_lane]} · `
+                          : ""}
+                        {PAYMENT_TYPE_LABELS[appointment.payment_type]}
+                      </p>
+                      {appointment.allergies ? (
+                        <p className="mt-0.5 line-clamp-1 text-xs font-medium text-red-dark">
+                          Allergies: {appointment.allergies}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
 
