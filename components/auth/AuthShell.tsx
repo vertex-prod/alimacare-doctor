@@ -1,6 +1,4 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, HeartPulse } from "lucide-react";
 
 interface AuthShellProps {
   children: ReactNode;
@@ -18,29 +16,6 @@ export function AuthShell({ children }: AuthShellProps) {
       </div>
 
       <div className="relative w-full max-w-md">
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-medical-blue text-white">
-              <HeartPulse className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span>
-              <span className="block text-base font-semibold tracking-tight text-gray-900">
-                AlimaCare
-              </span>
-              <span className="block text-[11px] text-gray-500">
-                Staff portal
-              </span>
-            </span>
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-medical-blue transition hover:text-medical-blue-dark"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back
-          </Link>
-        </div>
-
         {children}
 
         <p className="mt-6 text-center text-xs leading-5 text-gray-400">
