@@ -5,8 +5,8 @@ export default function DoctorLoginPage() {
   return (
     <AuthShell>
       <StaffLogin
-        title="Doctor sign-in"
-        description="View your assigned patients and their preliminary assessments."
+        title="AlimaCare Doctor"
+        description="Sign in to view your assigned patients and assessments."
         redirectTo="/doctor"
         role="doctor"
       />

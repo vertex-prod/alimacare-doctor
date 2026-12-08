@@ -4,15 +4,11 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  ArrowRight,
   Eye,
+  HeartPulse,
   EyeOff,
   Loader2,
   LockKeyhole,
-  Mail,
-  ShieldCheck,
-  Stethoscope,
-  UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { createStaffBrowserClient } from "@/lib/supabase-browser";
@@ -24,19 +20,12 @@ interface StaffLoginProps {
   role: "doctor" | "admin";
 }
 
-const roleIcons = {
-  doctor: Stethoscope,
-  admin: UserRound,
-};
-
 export function StaffLogin({
   title,
   description,
   redirectTo,
-  role,
 }: StaffLoginProps) {
   const router = useRouter();
-  const Icon = roleIcons[role];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -78,32 +67,26 @@ export function StaffLogin({
   }
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xl shadow-slate-900/10 sm:p-8">
-      <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
-          <Icon className="h-5 w-5" aria-hidden="true" />
+    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="flex flex-col items-center text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-medical-blue text-white">
+          <HeartPulse className="h-6 w-6" aria-hidden="true" />
         </span>
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-gray-900">
-            {title}
-          </h2>
-          <p className="mt-1 text-sm leading-5 text-gray-500">{description}</p>
-        </div>
+        <h2 className="mt-3 text-xl font-semibold tracking-tight text-gray-900">
+          {title}
+        </h2>
+        <p className="mt-1 text-sm leading-5 text-gray-500">{description}</p>
       </div>
 
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <div>
           <label
             htmlFor="staff-email"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-xs font-semibold text-gray-700"
           >
             Email
           </label>
           <div className="relative mt-1.5">
-            <Mail
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-              aria-hidden="true"
-            />
             <input
               id="staff-email"
               type="email"
@@ -113,7 +96,7 @@ export function StaffLogin({
               onChange={(event) => setEmail(event.target.value)}
               disabled={busy}
               placeholder="you@hospital.com"
-              className="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-medical-blue focus:outline-none focus:ring-1 focus:ring-medical-blue disabled:cursor-not-allowed disabled:bg-gray-50"
+              className="w-full rounded-xl border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-medical-blue focus:outline-none focus:ring-1 focus:ring-medical-blue disabled:cursor-not-allowed disabled:bg-gray-50"
             />
           </div>
         </div>
@@ -121,15 +104,11 @@ export function StaffLogin({
         <div>
           <label
             htmlFor="staff-password"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-xs font-semibold text-gray-700"
           >
             Password
           </label>
           <div className="relative mt-1.5">
-            <LockKeyhole
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-              aria-hidden="true"
-            />
             <input
               id="staff-password"
               type={showPassword ? "text" : "password"}
@@ -139,7 +118,7 @@ export function StaffLogin({
               onChange={(event) => setPassword(event.target.value)}
               disabled={busy}
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-11 text-sm text-gray-900 placeholder:text-gray-400 focus:border-medical-blue focus:outline-none focus:ring-1 focus:ring-medical-blue disabled:cursor-not-allowed disabled:bg-gray-50"
+              className="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-3 pr-11 text-sm text-gray-900 placeholder:text-gray-400 focus:border-medical-blue focus:outline-none focus:ring-1 focus:ring-medical-blue disabled:cursor-not-allowed disabled:bg-gray-50"
             />
             <button
               type="button"
@@ -178,20 +157,12 @@ export function StaffLogin({
             </>
           ) : (
             <>
+              <LockKeyhole className="h-4 w-4" aria-hidden="true" />
               Sign in
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </>
           )}
         </Button>
       </form>
-
-      <div className="mt-5 flex items-start gap-2 rounded-xl bg-gray-50 px-3 py-2.5 text-xs leading-5 text-gray-500">
-        <ShieldCheck
-          className="mt-0.5 h-4 w-4 shrink-0 text-gray-400"
-          aria-hidden="true"
-        />
-        <p>Authorised hospital personnel only. Access is logged.</p>
-      </div>
     </div>
   );
 }
