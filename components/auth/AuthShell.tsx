@@ -18,9 +18,6 @@ export function AuthShell({ children }: AuthShellProps) {
       <div className="relative w-full max-w-md">
         {children}
 
-        <p className="mt-6 text-center text-xs leading-5 text-gray-400">
-          AlimaCare Hospital Patient Flow
-        </p>
       </div>
     </main>
   );
